@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>井下作业安全监护 — 预览</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#060d13;--surface:#0e1723;--elevated:#152133;--border:#1d2f44;--text:#e4ebf2;--dim:#70869c;--muted:#425870;--accent:#e8482e;--green:#1db854;--amber:#f08c00;--blue:#4a8fd9;--teal:#2ea8a2;--radius:10px;--radius-sm:6px}
+body{font-family:system-ui,sans-serif;background:linear-gradient(180deg,#060d13,#0c1622);color:var(--text);min-height:100dvh;padding:8px;max-width:800px;margin:0 auto;user-select:none}
+.topbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:var(--radius);margin-bottom:8px;flex-wrap:wrap}
+.topbar .brand{display:flex;align-items:center;gap:8px;flex:1}
+.topbar .icon{width:36px;height:36px;border-radius:6px;background:linear-gradient(135deg,#f08c00,#e8482e);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.topbar h1{font-size:15px;font-weight:600}.topbar span{font-size:10px;color:var(--dim);display:block}
+.status{display:flex;align-items:center;gap:4px;font-size:11px;padding:4px 10px;border-radius:14px;font-weight:500}
+.status.ok{background:rgba(29,184,84,.12);color:var(--green)}.status.warn{background:rgba(240,140,0,.12);color:var(--amber)}.status.danger{background:rgba(232,72,46,.12);color:var(--accent)}
+.status .dot{width:7px;height:7px;border-radius:50%}.status.ok .dot{background:var(--green)}.status.warn .dot{background:var(--amber)}.status.danger .dot{background:var(--accent)}
+.timer{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;min-width:60px;text-align:right}
+.panel{background:var(--surface);border:1px solid var(--border);border-left:2px solid transparent;border-radius:var(--radius);padding:14px;margin-bottom:8px;transition:border-left-color .3s}
+.panel h3{font-size:11px;font-weight:600;color:var(--dim);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.panel h3::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--amber);opacity:.6;flex-shrink:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.mode-bar{display:flex;gap:3px;margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:4px}
+.mode-bar button{flex:1;padding:8px 4px;border:none;background:transparent;color:var(--dim);font-size:10px;font-weight:600;cursor:pointer;border-radius:5px;font-family:inherit;transition:all .15s;position:relative}
+.mode-bar button.active{background:var(--accent);color:#fff;box-shadow:0 0 12px rgba(232,72,46,.3)}
+.mode-bar button.active::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);width:6px;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.gauge-row{display:flex;gap:8px}
+.gauge{flex:1;text-align:center;padding:10px 6px;background:var(--elevated);border-radius:var(--radius-sm);border:1px solid var(--border)}
+.gauge .val{font-size:28px;font-weight:900;line-height:1.1}.gauge .lbl{font-size:9px;color:var(--dim);margin-top:2px}
+.gauge.danger .val{color:var(--accent)}.gauge.danger{border-color:rgba(232,72,46,.3);box-shadow:inset 0 0 20px rgba(232,72,46,.06)}
+.gauge.warn .val{color:var(--amber)}.gauge.warn{border-color:rgba(240,140,0,.3)}
+.gauge.ok .val{color:var(--green)}.gauge.ok{border-color:rgba(29,184,84,.2)}
+.wave-canvas{width:100%;height:100px;display:block;border-radius:var(--radius-sm);background:var(--elevated)}
+.noise-meter{display:flex;align-items:center;gap:6px;margin-top:6px}
+.noise-bar{flex:1;height:8px;border-radius:4px;background:var(--elevated);overflow:hidden}
+.noise-fill{height:100%;border-radius:4px;transition:width .3s}
+.noise-val{font-size:11px;font-weight:700;min-width:42px;text-align:right}
+.bar-row{margin-top:8px}
+.bar-label{display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px}
+.bar-label .l{color:var(--dim)}.bar-label .r{font-weight:600}
+.bar-track{height:10px;border-radius:5px;background:var(--elevated);overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;transition:width .5s}
+.btn{padding:8px 16px;border-radius:6px;border:1px solid var(--border);background:var(--elevated);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn:hover{border-color:var(--amber)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{opacity:.85;box-shadow:0 0 14px rgba(232,72,46,.25)}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.evt-log{max-height:150px;overflow-y:auto;font-size:10px}
+.evt-item{padding:5px 8px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px}
+.evt-item .t{color:var(--dim);flex-shrink:0}
+.sim-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 10px;background:rgba(240,140,0,.06);border:1px dashed rgba(240,140,0,.2);border-radius:var(--radius-sm);margin-bottom:8px;font-size:10px}
+.sim-bar span{color:var(--amber);font-weight:600}
+.sim-bar button{padding:3px 8px;border-radius:4px;border:1px solid var(--border);background:var(--elevated);color:var(--text);font-size:10px;cursor:pointer;font-family:inherit}
+.alert-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(180,20,0,.94);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.alert-overlay.show{display:flex}
+.alert-overlay::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:repeating-linear-gradient(90deg,var(--amber) 0,var(--amber) 16px,transparent 16px,transparent 32px)}
+.alert-title{font-size:28px;font-weight:900;color:#fff;margin-bottom:8px}
+.alert-sub{font-size:14px;color:rgba(255,255,255,.8);margin-bottom:20px}
+.alert-btn{padding:10px 24px;border-radius:8px;border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:14px;cursor:pointer;font-family:inherit;font-weight:700}
+.alert-btn:hover{background:rgba(255,255,255,.1);border-color:#fff}
+</style>
+</head>
+<body>
+<div class="sim-bar">
+  <span>🧪 模拟场景</span>
+  <button onclick="simNormal()">✅ 正常</button>
+  <button onclick="simDust()">💨 粉尘上升</button>
+  <button onclick="simNoise()">🔊 焊接噪音</button>
+  <button onclick="simGas()">⛽ 气体泄漏</button>
+  <button onclick="simHot()">🔥 高温干燥</button>
+  <button onclick="resetSim()">🔄 重置</button>
+</div>
+<div class="topbar">
+  <div class="brand"><div class="icon">&#9883;</div><div><h1>井下作业安全监护</h1><span>粉尘 · 噪音 · 气体 · 温湿度 · 模拟预览</span></div></div>
+  <div class="status ok" id="connStatus"><span class="dot"></span><span id="connText">模拟模式</span></div>
+  <div class="timer" id="uptime">00:00</div>
+</div>
+<div class="mode-bar">
+  <button class="active" id="mWelding" onclick="setMode('welding')">&#128293; 电焊</button>
+  <button id="mCutting" onclick="setMode('cutting')">&#9881; 切割</button>
+  <button id="mInspect" onclick="setMode('inspection')">&#128270; 巡检</button>
+  <button id="mEmerg" onclick="setMode('emergency')" style="color:var(--accent)">&#9888; 紧急</button>
+</div>
+<div class="grid">
+  <div class="panel"><h3>&#128266; 噪音监测</h3>
+    <canvas class="wave-canvas" id="waveCanvas" width="280" height="100"></canvas>
+    <div class="noise-meter">
+      <span style="font-size:10px;color:var(--dim)">dB</span>
+      <div class="noise-bar"><div class="noise-fill" id="noiseFill" style="width:40%;background:var(--green)"></div></div>
+      <span class="noise-val" id="noiseVal">45</span>
+    </div>
+  </div>
+  <div class="panel"><h3>&#127777; 温湿度</h3>
+    <div class="gauge-row">
+      <div class="gauge ok" id="gTemp"><div class="val">25°</div><div class="lbl">温度</div></div>
+      <div class="gauge ok" id="gHum"><div class="val">50%</div><div class="lbl">湿度</div></div>
+    </div>
+  </div>
+</div>
+<div class="grid">
+  <div class="panel"><h3>&#128168; 粉尘 + 气体</h3>
+    <div class="bar-row">
+      <div class="bar-label"><span class="l">粉尘浓度</span><span class="r" id="dustVal">0%</span></div>
+      <div class="bar-track"><div class="bar-fill" id="dustBar" style="width:0%;background:var(--teal)"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label"><span class="l">可燃气体</span><span class="r" id="gasVal">1.0x</span></div>
+      <div class="bar-track"><div class="bar-fill" id="gasBar" style="width:20%;background:var(--teal)"></div></div>
+    </div>
+  </div>
+  <div class="panel"><h3>&#128167; 喷淋 + &#128161; 照明</h3>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+      <div style="text-align:center;flex:1">
+        <span style="font-size:22px;font-weight:900;color:var(--teal)" id="sprayStatus">待机</span>
+        <div style="font-size:9px;color:var(--dim)">喷淋</div>
+      </div>
+      <div style="text-align:center;flex:1">
+        <span style="font-size:22px;font-weight:900;color:var(--amber)" id="ledStatus">--</span>
+        <div style="font-size:9px;color:var(--dim)">照明 (lx)</div>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:center;margin-bottom:8px">
+      <button class="btn primary" id="sprayBtn" onclick="toggleSpray()">&#128167; 手动喷淋</button>
+      <button class="btn" onclick="log('传感器校准完成')">&#9881; 校准</button>
+    </div>
+    <div style="display:flex;gap:4px;align-items:center;margin-top:4px">
+      <button class="btn" style="font-size:10px;padding:4px 8px" id="ledAutoBtn" onclick="setLedMode('auto')">自动</button>
+      <button class="btn" style="font-size:10px;padding:4px 8px" id="ledManualBtn" onclick="setLedMode('manual')">手动</button>
+      <button class="btn" style="font-size:10px;padding:4px 8px" id="ledOffBtn" onclick="setLedMode('off')">关闭</button>
+      <input type="range" id="ledSlider" min="0" max="255" value="128" oninput="setLedBrightness(this.value)" style="flex:1;accent-color:var(--amber)" title="手动亮度">
+    </div>
+  </div>
+</div>
+<div class="panel"><h3>&#128196; 安全事件</h3>
+  <div class="evt-log" id="eventLog"><div style="color:var(--dim);font-size:10px;text-align:center;padding:10px">系统就绪</div></div>
+  <div class="btn-row"><button class="btn" onclick="clearEvents()">&#128465; 清除</button></div>
+</div>
+<div class="alert-overlay" id="alertOverlay">
+  <div class="alert-title" id="alertTitle">&#9888; 安全告警</div>
+  <div class="alert-sub" id="alertSub"></div>
+  <button class="alert-btn" onclick="dismissAlert()">确认 / 解除</button>
+</div>
+<script>
+let temp=25,hum=50,noise=45,noisePeak=45,dust=0,gas=1.0,spraying=false,spraySec=0,gMode='welding';
+let waveData=[],events=[],alertActive=false,alertCooldown={};
+let simTargets={noise:45,dust:0,gas:1.0,temp:25,hum:50};
+let ledBrightness=0,ledMode='auto',ledManual=128;
+for(let i=0;i<64;i++)waveData.push(2048+(Math.random()-0.5)*200);
+
+function log(txt){let ts=new Date().toTimeString().slice(0,8);events.unshift({time:ts,txt});if(events.length>60)events.length=60;renderEvents()}
+function renderEvents(){let h='';events.forEach(e=>{h+='<div class="evt-item"><span class="t">'+e.time+'</span><span>'+e.txt+'</span></div>'});document.getElementById('eventLog').innerHTML=h||'<div style="color:var(--dim);font-size:10px;text-align:center;padding:10px">暂无事件</div>'}
+function clearEvents(){events=[];renderEvents()}
+function setMode(m){
+  gMode=m;alertCooldown={};dismissAlert();
+  ['mWelding','mCutting','mInspect','mEmerg'].forEach(id=>document.getElementById(id).className='');
+  document.getElementById('m'+{welding:'Welding',cutting:'Cutting',inspection:'Inspect',emergency:'Emerg'}[m]).className='active';
+  if(m!=='emergency'){document.getElementById('connStatus').className='status ok';document.getElementById('connText').textContent='模拟模式';}
+  log('模式: '+m);
+}
+
+function drawWave(){
+  let c=document.getElementById('waveCanvas'),W=c.width,H=c.height,ctx=c.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='#4a8fd9';ctx.lineWidth=1.5;ctx.beginPath();
+  let amp=(noise-35)/70;
+  for(let i=0;i<waveData.length;i++){
+    let x=i/63*W,y=H/2-(waveData[i]-2048)/2048*(H/2-4);
+    i==0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }ctx.stroke();
+  ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(240,140,0,.4)';ctx.lineWidth=1;
+  let thY=H/2-((80-35)/70)*(H/2-4);ctx.beginPath();ctx.moveTo(0,thY);ctx.lineTo(W,thY);ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function toggleSpray(){spraying=!spraying;if(spraying)log('手动喷淋开启')}
+
+function setLedMode(m){
+  ledMode=m;ledBrightness=-1;
+  let ab=document.getElementById('ledAutoBtn'),mb=document.getElementById('ledManualBtn'),ob=document.getElementById('ledOffBtn');
+  ab.style.background=mb.style.background=ob.style.background='';ab.style.color=mb.style.color=ob.style.color='';
+  if(m==='auto'){ab.style.background='var(--amber)';ab.style.color='#fff';log('照明: 自动模式')}
+  else if(m==='manual'){mb.style.background='var(--amber)';mb.style.color='#fff';log('照明: 手动 '+ledManual)}
+  else{ob.style.background='var(--amber)';ob.style.color='#fff';log('照明: 关闭')}
+}
+function setLedBrightness(v){
+  ledManual=parseInt(v);ledMode='manual';ledBrightness=-1;
+  let ab=document.getElementById('ledAutoBtn'),mb=document.getElementById('ledManualBtn'),ob=document.getElementById('ledOffBtn');
+  ab.style.background=mb.style.background=ob.style.background='';ab.style.color=mb.style.color=ob.style.color='';
+  mb.style.background='var(--amber)';mb.style.color='#fff';
+}
+// Init LED auto active
+setTimeout(()=>{let a=document.getElementById('ledAutoBtn');a.style.background='var(--amber)';a.style.color='#fff'},10);
+
+function simNormal(){simTargets={noise:45,dust:0,gas:1.0,temp:25,hum:50};log('模拟: 正常环境')}
+function simDust(){simTargets={noise:50,dust:45,gas:1.2,temp:32,hum:15};log('模拟: 粉尘上升 + 干燥')}
+function simNoise(){simTargets={noise:98,dust:10,gas:1.0,temp:28,hum:45};log('模拟: 焊接噪音')}
+function simGas(){simTargets={noise:55,dust:5,gas:2.8,temp:30,hum:55};log('模拟: 气体泄漏')}
+function simHot(){simTargets={noise:60,dust:25,gas:1.3,temp:42,hum:12};log('模拟: 高温干燥')}
+function resetSim(){simNormal();dismissAlert()}
+function showAlert(t,s){
+  if(alertActive&&lastAlertMsg===s)return;
+  if(alertCooldown[s]&&Date.now()<alertCooldown[s])return;
+  alertActive=true;lastAlertMsg=s;
+  document.getElementById('alertTitle').textContent=t;document.getElementById('alertSub').textContent=s;
+  document.getElementById('alertOverlay').classList.add('show');
+}
+function dismissAlert(){alertActive=false;alertCooldown[lastAlertMsg]=Date.now()+10000;document.getElementById('alertOverlay').classList.remove('show')}
+let lastAlertMsg='';
+
+function tick(){
+  let spd=0.08;
+  noise+=((simTargets.noise+(Math.random()-0.5)*10)-noise)*spd;
+  dust+=((simTargets.dust+(Math.random()-0.5)*3)-dust)*spd;
+  gas+=((simTargets.gas+(Math.random()-0.5)*0.1)-gas)*spd;
+  temp+=((simTargets.temp+(Math.random()-0.5)*0.5)-temp)*spd;
+  hum+=((simTargets.hum+(Math.random()-0.5)*2)-hum)*spd;
+  noise=Math.max(35,Math.min(110,noise));
+  dust=Math.max(0,Math.min(100,dust));
+  gas=Math.max(0.8,Math.min(5,gas));
+  temp=Math.max(10,Math.min(50,temp));
+  hum=Math.max(5,Math.min(99,hum));
+
+  let amp=(noise-35)/70*1800;
+  for(let i=0;i<waveData.length-1;i++)waveData[i]=waveData[i+1];
+  waveData[63]=2048+(Math.random()-0.5)*amp*2;
+  if(isNaN(waveData[63]))waveData[63]=2048;
+
+  let np=(noise-35)/70*100;
+  document.getElementById('noiseVal').textContent=Math.round(noise);
+  document.getElementById('noiseFill').style.width=np+'%';
+  document.getElementById('noiseFill').style.background=noise>=95?'var(--accent)':noise>=80?'var(--amber)':'var(--green)';
+  let gt=document.getElementById('gTemp');gt.className='gauge'+(temp>=40?' danger':temp>=35?' warn':' ok');gt.querySelector('.val').textContent=temp.toFixed(1)+'°';
+  let gh=document.getElementById('gHum');gh.className='gauge'+(hum>=90?' danger':hum<=20?' warn':' ok');gh.querySelector('.val').textContent=hum.toFixed(0)+'%';
+  document.getElementById('dustVal').textContent=dust.toFixed(0)+'%';
+  document.getElementById('dustBar').style.width=dust+'%';
+  document.getElementById('dustBar').style.background=dust>=30?'var(--accent)':dust>=15?'var(--amber)':'var(--teal)';
+  document.getElementById('gasVal').textContent=gas.toFixed(1)+'x';
+  document.getElementById('gasBar').style.width=Math.min(100,(gas/3)*100)+'%';
+  document.getElementById('gasBar').style.background=gas>=2?'var(--accent)':gas>=1.5?'var(--amber)':'var(--teal)';
+  document.getElementById('sprayStatus').textContent=spraying?'喷淋中...':'待机';
+  document.getElementById('sprayStatus').style.color=spraying?'var(--teal)':'var(--dim)';
+  document.getElementById('sprayBtn').textContent=spraying?'■ 停止喷淋':'💧 手动喷淋';
+  if(spraying){spraySec++;document.getElementById('spraySec').textContent=spraySec}
+
+  // LED simulation: sensor outputs LOW in bright, HIGH in dark
+  // dust=0% → bright → low ADC; dust=100% → dark → high ADC
+  let simLight=2800*(dust/100);  // simulate: dark → high value
+  let simRatio=Math.max(0,Math.min(1,simLight/2800));
+  if(ledMode==='auto'){
+    let target=Math.round(simRatio*255);  // dark→high ADC→bright LED
+    ledBrightness=ledBrightness<0?target:ledBrightness+Math.round((target-ledBrightness)*0.3);
+  }else if(ledMode==='manual'){
+    ledBrightness=ledBrightness<0?ledManual:ledBrightness+Math.round((ledManual-ledBrightness)*0.3);
+  }else{
+    ledBrightness=ledBrightness<0?0:ledBrightness+Math.round((0-ledBrightness)*0.3);
+  }
+  document.getElementById('ledStatus').textContent=ledMode==='off'?'关闭':ledBrightness;
+  document.getElementById('ledSlider').value=ledMode==='manual'?ledManual:ledBrightness;
+
+  // Auto spray
+  if(dust>=30&&hum<=20&&!spraying){spraying=true;log('自动喷淋: 粉尘'+dust.toFixed(0)+'% + 干燥')}
+  if(spraying&&dust<10)spraying=false;
+
+  // Topbar status + sensor alerts with cooldown
+  let hasRisk=gas>=2||temp>=40||noise>=95||(dust>=30&&hum<=20);
+  let cs=document.getElementById('connStatus'),ct=document.getElementById('connText');
+  if(gMode==='emergency'){cs.className='status danger';ct.textContent='紧急模式';}
+  else if(hasRisk){cs.className='status warn';ct.textContent='有风险';}
+  else{cs.className='status ok';ct.textContent='模拟模式';}
+
+  if(gas>=2) showAlert('气体超标!','可燃气体浓度 '+gas.toFixed(1)+' 倍基准值，立即撤离');
+  else if(temp>=40) showAlert('高温告警!','温度 '+temp.toFixed(1)+'°C，有中暑风险');
+  else if(noise>=95) showAlert('噪音超标!','峰值 '+Math.round(noise)+' dB，请佩戴耳罩');
+  else if(dust>=30&&hum<=20) showAlert('粉尘爆炸风险!','粉尘 '+dust.toFixed(0)+'% + 干燥 '+hum.toFixed(0)+'%，触发喷淋');
+
+  drawWave();
+}
+
+setInterval(()=>{let s=Math.floor((Date.now()-parseInt(localStorage.getItem('boot')||Date.now()))/1000),m=Math.floor(s/60);document.getElementById('uptime').textContent=String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+if(!localStorage.getItem('boot'))localStorage.setItem('boot',Date.now());
+drawWave();setInterval(tick,200);
+</script>
+</body>
+</html>
